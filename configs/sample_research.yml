@@ -1,0 +1,26 @@
+universe:
+  - AAPL
+  - MSFT
+  - AMZN
+  - GOOGL
+  - META
+  - NVDA
+  - JPM
+  - XOM
+  - UNH
+  - SPY
+
+start_date: "2020-01-01"
+end_date: "2024-12-31"
+factors:
+  - momentum_20
+  - momentum_60
+  - mean_reversion_5
+strategy:
+  type: "long_short"
+  top_n: 3
+  rebalance: "weekly"
+  transaction_cost_bps: 5
+  starting_capital: 100000
+output:
+  directory: "artifacts/runs"

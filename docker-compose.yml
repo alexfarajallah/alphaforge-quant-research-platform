@@ -1,0 +1,43 @@
+services:
+  api:
+    build: .
+    environment:
+      ALPHAFORGE_DATABASE_URL: postgresql+psycopg://alphaforge:alphaforge@postgres:5432/alphaforge
+      ALPHAFORGE_ARTIFACT_DIRECTORY: /app/artifacts/runs
+    ports:
+      - "8000:8000"
+    volumes:
+      - alphaforge_artifacts:/app/artifacts
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: http://localhost:8000
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: alphaforge
+      POSTGRES_USER: alphaforge
+      POSTGRES_PASSWORD: alphaforge
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U alphaforge -d alphaforge"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  alphaforge_artifacts:
+  postgres_data:
